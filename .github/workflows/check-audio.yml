@@ -1,0 +1,23 @@
+name: Check audio code
+
+on:
+  push:
+    branches: ["test/iphone-build"]
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile voice_audio.mm for the iPhone
+        run: |
+          xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0 -std=gnu++17 -fobjc-arc -Wall -Wextra \
+            -c src/STS2Mobile.FullGame/native/voice_audio.mm -o voice_audio.o
+          nm -gU voice_audio.o
+          nm -gU voice_audio.o | grep -q "_sts2_audio_sound_in_silent_mode$"
