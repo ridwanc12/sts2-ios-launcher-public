@@ -10,7 +10,7 @@ name: Build IPA
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: ["test/iphone-build"]
 
 permissions:
   contents: write
