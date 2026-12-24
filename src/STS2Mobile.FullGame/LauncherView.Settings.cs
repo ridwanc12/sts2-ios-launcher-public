@@ -18,6 +18,7 @@ public sealed partial class LauncherView
     public event Action<bool>? StartInPortraitSelected;
     public event Action<ScreenFit>? ScreenFitSelected;
     public event Action? HapticsToggled;
+    public event Action? SilentModeSoundToggled;
     public event Action<int>? BatteryPresetSelected;
     public event Action<int>? RenderResolutionSelected;
     public event Action? LowerIdleFrameRateToggled;
@@ -70,6 +71,16 @@ public sealed partial class LauncherView
             () => HapticsToggled?.Invoke(),
             out var hapticsBtn));
         _dynamicButtons.Add(hapticsBtn);
+        displayRows.AddChild(LauncherControls.InsetDivider(32));
+        displayRows.AddChild(LauncherControls.MakeToggleRow(
+            SettingsScreen.SilentModeSoundButton,
+            SettingsScreen.SilentModeSoundButton,
+            SettingsScreen.SilentModeSoundSubtitle,
+            graphics.SoundInSilentMode,
+            icon: null, iconWell: null, iconGlyph: null,
+            () => SilentModeSoundToggled?.Invoke(),
+            out var silentModeSoundBtn));
+        _dynamicButtons.Add(silentModeSoundBtn);
         _settingsSection.AddChild(displayGroup);
 
         var perfGroup = LauncherControls.Section(SettingsScreen.PerformanceSection, out var perfRows, SettingsScreen.PerformanceFooter);
