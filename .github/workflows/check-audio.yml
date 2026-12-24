@@ -12,6 +12,9 @@ jobs:
   compile:
     runs-on: macos-26-intel
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,6 +22,10 @@ jobs:
       - name: Compile voice_audio.mm for the iPhone
         run: |
           xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0 -std=gnu++17 -fobjc-arc -Wall -Wextra \
-            -c src/STS2Mobile.FullGame/native/voice_audio.mm -o voice_audio.o
+            -c src/STS2Mobile.FullGame/native/voice_audio.mm -o voice_audio.o 2>&1 | tee compile.log
           nm -gU voice_audio.o
           nm -gU voice_audio.o | grep -q "_sts2_audio_sound_in_silent_mode$"
+      - name: Report the compiler output
+        if: always()
+        run: |
+          echo "::notice title=compiler::$(tail -n 60 compile.log | sed -e 's/%/%25/g' | tr -d '\r' | awk '{printf "%s%%0A", $0}')"
