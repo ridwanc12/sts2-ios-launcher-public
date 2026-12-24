@@ -3,13 +3,14 @@ name: Check audio code
 on:
   push:
     branches: ["test/iphone-build"]
+    paths: ["src/STS2Mobile.FullGame/native/voice_audio.mm", ".github/workflows/check-audio.yml"]
 
 permissions:
   contents: read
 
 jobs:
   compile:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
