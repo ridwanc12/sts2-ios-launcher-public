@@ -29,8 +29,8 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       # One bundle id per fork, so an update through AltStore or SideStore keeps the sign-in and the game.
       # Sideloaders may still change it to suit a free Apple ID; the app works under any id.
-      BUNDLE_ID: io.github.${{ github.repository_owner }}.sts2mobile
-      STS2_APP_BUILD: ${{ github.run_number }}
+      BUNDLE_ID: io.github.mikemikerson.sts2mobile
+      STS2_APP_BUILD: "9"
     defaults:
       run:
         # With an explicit shell, a failure on the left of a pipe fails the step.
