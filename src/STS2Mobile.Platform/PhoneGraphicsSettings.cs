@@ -163,7 +163,7 @@ public sealed record PhoneGraphicsSettings(
 
     /// <summary>A one-line summary for the log.</summary>
     public string Describe(double appliedFactor) => string.Create(CultureInfo.InvariantCulture,
-        $"{Preset.ToString().ToLowerInvariant()} resolution={Resolution.ToString().ToLowerInvariant()} applied={appliedFactor:0.###} idle30={LowerIdleFrameRate} cool={CoolDownWhenHot} portrait={PortraitMode} portraitDefault={PortraitMode && PortraitDefault} screenFit={ScreenFit.ToString().ToLowerInvariant()} haptics={HapticsEnabled} silentModeSound={SoundInSilentMode}");
+        $"{Preset.ToString().ToLowerInvariant()} resolution={Resolution.ToString().ToLowerInvariant()} applied={appliedFactor:0.###} idle30={LowerIdleFrameRate} cool={CoolDownWhenHot} portrait={PortraitMode} portraitDefault={PortraitMode && PortraitDefault} screenFit={ScreenFit.ToString().ToLowerInvariant()} haptics={HapticsEnabled} soundInSilentMode={SoundInSilentMode}");
 
     private bool Matches(PhoneGraphicsSettings other) =>
         Resolution == other.Resolution && LowerIdleFrameRate == other.LowerIdleFrameRate && CoolDownWhenHot == other.CoolDownWhenHot;

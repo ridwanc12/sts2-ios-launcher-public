@@ -133,7 +133,6 @@ public sealed partial class PhoneGraphics : Node
                 error => GD.PushError("Phone graphics not saved: " + error.Message));
             SafeAreaCanvas.SetScreenFit(_settings.ScreenFit);
             PhoneHaptics.Enabled = _settings.HapticsEnabled;
-            DeviceAudio.SetSoundInSilentMode(_settings.SoundInSilentMode);
             if (_settings != previous) GD.Print("Phone graphics: ", _settings.Describe(_appliedFactor));
             _gameRunning = true;
             _portraitLayout.Attach(GetTree(), _settings.StartInPortrait);

@@ -25,8 +25,8 @@ public static class SettingsScreen
 
     public const string HapticsButton = "In-game haptics";
     public const string HapticsSubtitle = "Taptic feedback for cards, choices, purchases, and the map";
-    public const string SilentModeSoundButton = "Sound in silent mode";
-    public const string SilentModeSoundSubtitle = "Plays the game's sound even when silent mode is on";
+    public const string SoundInSilentModeButton = "Sound in silent mode";
+    public const string SoundInSilentModeSubtitle = "Plays the game's sound even when silent mode is on";
     public const string LowerIdleButton = "Lower FPS when idle";
     public const string CoolDownButton = "Cool down when hot";
     public const string LowerIdleSubtitle = "Drops to 30 fps while you are not touching the screen";

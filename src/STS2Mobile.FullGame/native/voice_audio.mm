@@ -117,10 +117,6 @@ NSString *gSavedMode = nil;
 AVAudioSessionCategoryOptions gSavedOptions = 0;
 CFAbsoluteTime gCaptureFailedAt = 0;
 CFAbsoluteTime gOutputFailedAt = 0;
-bool gSoundInSilentMode = false;
-NSString *gEngineCategory = nil;
-NSString *gEngineMode = nil;
-AVAudioSessionCategoryOptions gEngineOptions = 0;
 
 os_unfair_lock gErrorLock = OS_UNFAIR_LOCK_INIT;
 char gLastError[256] = "";
@@ -334,34 +330,21 @@ void RestoreSession() {
 	gSessionSaved = false;
 }
 
-// The engine starts the session as ambient, which silent mode mutes. Playback is heard in silent mode, and mixing keeps the
-// player's own music going, as ambient does. While the mic is on it holds the session, so the choice waits in what
-// RestoreSession puts back.
+// Playback is heard in silent mode, and the ambient category the engine starts with is not. Both mix, so the player's own
+// music keeps going. While the mic is on it holds the session, so the choice waits in what RestoreSession puts back.
 void ApplySoundInSilentMode(bool enabled) {
-	if (gSoundInSilentMode == enabled) {
+	NSString *category = enabled ? AVAudioSessionCategoryPlayback : AVAudioSessionCategoryAmbient;
+	if (gSessionSaved) {
+		gSavedCategory = category;
+		gSavedOptions = AVAudioSessionCategoryOptionMixWithOthers;
 		return;
 	}
 	AVAudioSession *session = [AVAudioSession sharedInstance];
-	if (enabled) {
-		gEngineCategory = gSessionSaved ? gSavedCategory : session.category;
-		gEngineMode = gSessionSaved ? gSavedMode : session.mode;
-		gEngineOptions = gSessionSaved ? gSavedOptions : session.categoryOptions;
+	NSError *error = nil;
+	if (![session.category isEqualToString:category] &&
+			![session setCategory:category withOptions:AVAudioSessionCategoryOptionMixWithOthers error:&error]) {
+		NSLog(@"Sound in silent mode was not changed: %@", error.localizedDescription);
 	}
-	NSString *category = enabled ? AVAudioSessionCategoryPlayback : gEngineCategory;
-	NSString *mode = enabled ? AVAudioSessionModeDefault : gEngineMode;
-	AVAudioSessionCategoryOptions options = enabled ? AVAudioSessionCategoryOptionMixWithOthers : gEngineOptions;
-	if (gSessionSaved) {
-		gSavedCategory = category;
-		gSavedMode = mode;
-		gSavedOptions = options;
-	} else {
-		NSError *error = nil;
-		if (![session setCategory:category mode:mode options:options error:&error]) {
-			NSLog(@"Sound in silent mode was not changed: %@", error.localizedDescription);
-			return;
-		}
-	}
-	gSoundInSilentMode = enabled;
 }
 
 // One pass on the queue: brings the engine in line with what the game thread wants, then says what runs.
