@@ -1,0 +1,32 @@
+# Phone test build on Codemagic, for when GitHub has no free Mac. It starts only by hand.
+workflows:
+  phone-test:
+    name: Phone test build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: 27.2
+      vars:
+        DEVELOPER_DIR: /Applications/Xcode-27.2.app/Contents/Developer
+        BUNDLE_ID: io.github.mikemikerson.sts2mobile
+        STS2_APP_BUILD: "9"
+    scripts:
+      - name: Set the bundle id
+        script: |
+          set -euo pipefail
+          mkdir -p .local .work/logs
+          printf '{\n  "bundle": "%s",\n  "team": ""\n}\n' "$BUNDLE_ID" > .local/signing.json
+          cat .local/signing.json
+      - name: Check Xcode
+        script: ./setup.sh --check
+      - name: Prepare the toolchain and the host export
+        script: ./setup.sh --prepare-only
+      - name: Run the tests
+        script: scripts/test.sh
+      - name: Build the unsigned app
+        script: scripts/build-mono.sh --unsigned
+      - name: Scan the IPA for game files
+        script: tools/python/bin/python3 tools/scan_no_game_files.py analysis/full-game-mono/FullGame.ipa
+    artifacts:
+      - analysis/full-game-mono/FullGame.ipa
+      - .work/logs/*.log
